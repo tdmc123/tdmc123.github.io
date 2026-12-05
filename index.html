@@ -202,7 +202,7 @@
             <section class="token-settings" id="tokenSettings">
                 <label for="tokenInput"><i class="fas fa-key"></i> GitHub Token</label>
                 <div class="token-row">
-                    <input type="text" id="tokenInput" placeholder="粘贴您的 GitHub Personal Access Token (ghp_...)" />
+                    <input type="text" id="tokenInput" placeholder="粘贴您的 GitHub Personal Access Token" />
                     <button class="btn-sm" id="saveTokenBtn">保存 Token</button>
                     <span class="token-status" id="tokenStatus">⚪ 未设置</span>
                 </div>
@@ -451,7 +451,7 @@
             const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
             const res = await fetch(url, {
                 headers: {
-                    'Authorization': `token ${token}`,
+                    'Authorization': `bearer ${token}`,
                     'Accept': 'application/vnd.github.v3+json'
                 }
             });
@@ -488,7 +488,7 @@
                 const getUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
                 const getRes = await fetch(getUrl, {
                     headers: {
-                        'Authorization': `token ${token}`,
+                        'Authorization': `bearer ${token}`,
                         'Accept': 'application/vnd.github.v3+json'
                     }
                 });
@@ -510,7 +510,7 @@
                 const putRes = await fetch(putUrl, {
                     method: 'PUT',
                     headers: {
-                        'Authorization': `token ${token}`,
+                        'Authorization': `bearer ${token}`,
                         'Accept': 'application/vnd.github.v3+json',
                         'Content-Type': 'application/json'
                     },
