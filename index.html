@@ -39,6 +39,8 @@
         .token-status { color:var(--muted); font-size:.9rem; }
         .token-status .valid { color:#4caf50; }
         .token-status .invalid { color:#f44336; }
+        .token-hint { font-size:.8rem; color:#888; line-height:1.5; }
+        .token-hint code { background:#2a2a2a; padding:1px 6px; border-radius:6px; color:#b0b0b0; font-size:.78rem; }
         .password-settings { margin-bottom:30px; }
         .blog-motto { background:var(--card); border-radius:var(--radius); padding:28px 32px; margin-bottom:40px; border:1px solid var(--border); box-shadow:var(--shadow); text-align:center; }
         .blog-motto .motto-icon { font-size:2.4rem; color:var(--accent); margin-bottom:8px; }
@@ -202,9 +204,14 @@
             <section class="token-settings" id="tokenSettings">
                 <label for="tokenInput"><i class="fas fa-key"></i> GitHub Token</label>
                 <div class="token-row">
-                    <input type="text" id="tokenInput" placeholder="粘贴您的 GitHub Personal Access Token" />
+                    <input type="text" id="tokenInput" placeholder="粘贴 GitHub Personal Access Token（经典或精细粒度均可）" />
                     <button class="btn-sm" id="saveTokenBtn">保存 Token</button>
                     <span class="token-status" id="tokenStatus">⚪ 未设置</span>
+                </div>
+                <div class="token-hint">
+                    支持两种令牌：<br />
+                    • 经典令牌：以 <code>ghp_</code> 开头<br />
+                    • 精细粒度令牌：以 <code>github_pat_</code> 开头，需在仓库权限中将 <strong>Contents</strong> 设为 <strong>Read and write</strong>
                 </div>
             </section>
 
@@ -349,12 +356,36 @@
 
         function getStoredToken() { return localStorage.getItem(TOKEN_STORAGE_KEY) || ''; }
         function saveTokenToStorage(token) { localStorage.setItem(TOKEN_STORAGE_KEY, token); }
-        function isValidToken(token) { return token && token.startsWith('ghp_') && token.length > 10; }
+
+        // ===== 令牌识别与校验 =====
+        // 识别令牌类型：'classic' | 'fine-grained' | null
+        function detectTokenType(token) {
+            if (!token) return null;
+            // 经典令牌：ghp_ + 36 位字母数字（总长 40）
+            if (/^ghp_[a-zA-Z0-9]{36}$/.test(token)) return 'classic';
+            // 精细粒度令牌：github_pat_ + 22 位字母数字 + _ + 59 位字母数字
+            if (/^github_pat_[a-zA-Z0-9]{22}_[a-zA-Z0-9]{59}$/.test(token)) return 'fine-grained';
+            // 兜底：前缀合法但长度格式略有偏差时仍允许尝试（GitHub 端会最终校验）
+            if (token.startsWith('ghp_')) return 'classic';
+            if (token.startsWith('github_pat_')) return 'fine-grained';
+            return null;
+        }
+
+        function isValidToken(token) {
+            return detectTokenType(token) !== null;
+        }
+
+        function tokenTypeLabel(type) {
+            if (type === 'classic') return '经典令牌';
+            if (type === 'fine-grained') return '精细粒度令牌';
+            return '未知';
+        }
 
         function updateTokenStatus() {
             const token = getStoredToken();
-            if (isValidToken(token)) {
-                tokenStatus.innerHTML = `✅ 已设置 Token (${token.slice(0, 8)}...)`;
+            const type = detectTokenType(token);
+            if (type) {
+                tokenStatus.innerHTML = `✅ 已设置 ${tokenTypeLabel(type)} (${token.slice(0, 12)}...)`;
                 tokenStatus.className = 'token-status valid';
             } else {
                 tokenStatus.innerHTML = '⚪ 未设置 Token';
@@ -447,6 +478,15 @@
             return decoder.decode(bytes);
         }
 
+        // 构建写操作失败时的提示，区分令牌类型给出针对性建议
+        function buildSaveErrorHint() {
+            const type = detectTokenType(getStoredToken());
+            if (type === 'fine-grained') {
+                return '精细粒度令牌需在仓库权限中将 Contents 设为 Read and write，并确保 Metadata 为 Read-only。';
+            }
+            return '请检查令牌是否具有 repo（或 contents）写权限，以及令牌是否过期。';
+        }
+
         async function fetchPostsFromAPI(token) {
             const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
             const res = await fetch(url, {
@@ -474,7 +514,7 @@
             }
             const token = getStoredToken();
             if (!isValidToken(token)) {
-                alert('请先设置有效的 GitHub Token（在页面上方输入框）');
+                alert('请先设置有效的 GitHub Token（经典令牌或精细粒度令牌均可）');
                 return false;
             }
             try { JSON.stringify(dataToSave); } catch (e) { alert('数据格式错误，无法保存'); return false; }
@@ -532,9 +572,9 @@
                 if (rollbackData !== undefined) {
                     posts = rollbackData;
                     renderView();
-                    alert('❌ 保存失败，已回滚到操作前状态：' + err.message);
+                    alert('❌ 保存失败，已回滚到操作前状态：' + err.message + '\n\n💡 ' + buildSaveErrorHint());
                 } else {
-                    alert('❌ 保存失败：' + err.message);
+                    alert('❌ 保存失败：' + err.message + '\n\n💡 ' + buildSaveErrorHint());
                 }
                 return false;
             } finally {
@@ -546,10 +586,14 @@
             const token = getStoredToken();
             if (!isValidToken(token)) {
                 postListEl.innerHTML = `
-                    <div style="text-align:center; padding:40px 20px; background:#2a1a1a; border:2px solid #ff9800; border-radius:12px; color:#ff9800;">
+                    <div style="text-align:center; padding:40px 20px; background:#2a1a1a; border:2px solid #ff9800; border-radius:12px; color:#ff9800; grid-column:1/-1;">
                         <i class="fas fa-key" style="font-size:2.5rem; display:block; margin-bottom:12px;"></i>
                         <strong>请先在上方输入有效的 GitHub Token</strong>
-                        <p style="font-size:0.9rem; color:#aaa; margin-top:8px;">Token 用于同步文章和评论到你的 GitHub 仓库</p>
+                        <p style="font-size:0.9rem; color:#aaa; margin-top:8px; line-height:1.7;">
+                            支持两种令牌：<br>
+                            • 经典令牌：以 <code style="background:#333;padding:1px 6px;border-radius:6px;">ghp_</code> 开头<br>
+                            • 精细粒度令牌：以 <code style="background:#333;padding:1px 6px;border-radius:6px;">github_pat_</code> 开头，需在仓库权限中将 <strong>Contents</strong> 设为 <strong>Read and write</strong>
+                        </p>
                     </div>
                 `;
                 posts = [];
@@ -573,11 +617,13 @@
             } catch (err) {
                 console.error('加载失败:', err);
                 postListEl.innerHTML = `
-                    <div style="text-align:center; padding:40px 20px; color:var(--muted);">
+                    <div style="text-align:center; padding:40px 20px; color:var(--muted); grid-column:1/-1;">
                         <i class="fas fa-exclamation-triangle" style="font-size:2rem; display:block; margin-bottom:12px; color:#ff9800;"></i>
                         <strong>加载数据失败</strong>
                         <p style="font-size:0.9rem; margin-top:8px;">${escapeHtml(err.message)}</p>
-                        <p style="font-size:0.85rem; margin-top:4px; color:#666;">请检查网络连接或 Token 是否有效，然后点击“刷新”重试</p>
+                        <p style="font-size:0.85rem; margin-top:4px; color:#666;">
+                            请检查网络连接或 Token 是否有效（精细粒度令牌需为仓库授予 Contents 读权限），然后点击“刷新”重试
+                        </p>
                     </div>
                 `;
                 posts = [];
@@ -894,9 +940,14 @@
         saveTokenBtn.addEventListener('click', function() {
             const token = tokenInput.value.trim();
             if (!token) { alert('请输入 Token'); return; }
+            const type = detectTokenType(token);
+            if (!type) {
+                alert('❌ 令牌格式无法识别。\n\n请输入以 ghp_ 开头的经典令牌，或以 github_pat_ 开头的精细粒度令牌。');
+                return;
+            }
             saveTokenToStorage(token);
             updateTokenStatus();
-            alert('✅ Token 已保存！');
+            alert('✅ Token 已保存！识别为：' + tokenTypeLabel(type) + '。');
             loadData();
         });
 
