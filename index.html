@@ -356,9 +356,6 @@
             if (isValidToken(token)) {
                 tokenStatus.innerHTML = `✅ 已设置 Token (${token.slice(0, 8)}...)`;
                 tokenStatus.className = 'token-status valid';
-            } else if (token) {
-                tokenStatus.innerHTML = '⚠️ Token 格式无效 (应以 ghp_ 开头)';
-                tokenStatus.className = 'token-status invalid';
             } else {
                 tokenStatus.innerHTML = '⚪ 未设置 Token';
                 tokenStatus.className = 'token-status';
@@ -897,7 +894,6 @@
         saveTokenBtn.addEventListener('click', function() {
             const token = tokenInput.value.trim();
             if (!token) { alert('请输入 Token'); return; }
-            if (!isValidToken(token)) { alert('Token 格式不正确'); return; }
             saveTokenToStorage(token);
             updateTokenStatus();
             alert('✅ Token 已保存！');
