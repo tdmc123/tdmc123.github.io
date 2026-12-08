@@ -73,5 +73,14 @@
     "author": "铜锭",
     "date": "2026-12-07",
     "comments": []
+  },
+  {
+    "id": 1796727890018,
+    "title": "测试",
+    "content": "测试[如图所示](https://cdn.luogu.com.cn/upload/image_hosting/465rflk2.png?x-oss-process=image/resize,m_lfit,h_170,w_225)测试[如图所示](https://cdn.luogu.com.cn/upload/image_hosting/465rflk2.png?x-oss-process=image/resize,m_lfit,h_170,w_225)测试",
+    "tag": "技术",
+    "author": "铜锭",
+    "date": "2026-12-08",
+    "comments": []
   }
 ]
