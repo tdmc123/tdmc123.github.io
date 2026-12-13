@@ -4,6 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>铜锭的博客</title>
+    <!-- 在 head 最前面拦截 giscus 登录参数，防止被路由清除 -->
+    <script>
+        (function captureGiscusSession() {
+            try {
+                const url = new URL(window.location.href);
+                const token = url.searchParams.get('giscus');
+                if (token) {
+                    // 将登录 token 存入 localStorage，giscus iframe 会自动读取
+                    localStorage.setItem('giscus-session', JSON.stringify(token));
+                    // 清理 URL 中的 giscus 参数，保持地址栏干净
+                    url.searchParams.delete('giscus');
+                    window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+                }
+            } catch (e) {
+                console.error('Giscus 登录态捕获失败:', e);
+            }
+        })();
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
@@ -326,6 +344,9 @@
                 }
                 return `<a href="${url}" target="_blank" style="color:var(--accent); text-decoration:underline;">${textContent}</a>`;
             });
+            
+            // 3. 处理换行：将 \r\n 或 \n 替换为 <br>
+            result = result.replace(/\r?\n/g, '<br>');
             
             return result;
         }
@@ -744,7 +765,7 @@
                     <span class="post-author"><i class="fas fa-user"></i> ${author}</span>
                     <span><i class="far fa-comment"></i> ${comments.length} 条旧评论</span>
                 </div>
-                <div class="post-body" style="font-size:1.1rem; line-height:1.8; padding:0 0 16px 0;">${parsedContent}</div>
+                <div class="post-body" style="font-size:1.1rem; line-height:1.8; padding:0 0 16px 0; word-wrap:break-word;">${parsedContent}</div>
                 <div class="post-actions" style="border-top:1px solid var(--border); padding-top:16px; margin-top:8px;">
                     ${deletePostBtn}
                 </div>
