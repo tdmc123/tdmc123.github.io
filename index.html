@@ -79,20 +79,16 @@
         .post-actions button { background:none; border:none; font-size:.8rem; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:20px; transition:background .2s,color .2s; }
         .post-actions button:hover { background:#2a2a2a; color:var(--accent); }
         .post-actions .delete-btn:hover { color:#ff5a5a; }
+        
+        /* 历史评论展示区 */
         .comment-section { margin-top:16px; padding-top:16px; border-top:1px dashed var(--border); }
-        .comment-section .comment-form { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
-        .comment-section .comment-form input { flex:1; min-width:120px; padding:8px 14px; border:1px solid var(--border); border-radius:30px; font-size:.9rem; background:#2a2a2a; color:#e4e4e4; }
-        .comment-section .comment-form input:focus { outline:none; border-color:var(--accent); }
-        .comment-section .comment-form .btn-sm { padding:8px 20px; font-size:.85rem; border-radius:30px; background:var(--accent); color:#fff; border:none; cursor:pointer; transition:background .2s; }
-        .comment-section .comment-form .btn-sm:hover { background:var(--accent-hover); }
         .comment-list { display:flex; flex-direction:column; gap:10px; }
         .comment-item { background:#2a2a2a; padding:10px 16px; border-radius:14px; font-size:.92rem; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
         .comment-item .comment-author { font-weight:600; color:var(--accent); }
         .comment-item .comment-text { flex:1; min-width:100px; color:#d0d0d0; }
         .comment-item .comment-time { font-size:.75rem; color:var(--muted); }
-        .comment-item .del-comment { background:none; border:none; color:var(--muted); cursor:pointer; font-size:.8rem; padding:2px 8px; border-radius:12px; }
-        .comment-item .del-comment:hover { background:#3a2a2a; color:#ff5a5a; }
         .empty-comment { color:var(--muted); font-size:.9rem; padding:6px 0; }
+        
         .site-footer { margin-top:56px; padding-top:28px; border-top:1px solid var(--border); text-align:center; color:var(--muted); font-size:.9rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
         .site-footer a { color:var(--accent); text-decoration:none; }
         .site-footer a:hover { text-decoration:underline; }
@@ -128,41 +124,19 @@
             align-items: center;
             animation: fadeIn 0.3s ease;
         }
-        .image-lightbox.show {
-            display: flex;
-        }
+        .image-lightbox.show { display: flex; }
         .image-lightbox .close-btn {
-            position: absolute;
-            top: 20px;
-            right: 30px;
-            color: #fff;
-            font-size: 2.5rem;
-            cursor: pointer;
-            transition: transform 0.2s;
-            z-index: 10000;
-            background: none;
-            border: none;
-            font-family: 'Segoe UI', sans-serif;
+            position: absolute; top: 20px; right: 30px; color: #fff;
+            font-size: 2.5rem; cursor: pointer; transition: transform 0.2s;
+            z-index: 10000; background: none; border: none; font-family: 'Segoe UI', sans-serif;
         }
-        .image-lightbox .close-btn:hover {
-            transform: rotate(90deg);
-        }
+        .image-lightbox .close-btn:hover { transform: rotate(90deg); }
         .image-lightbox img {
-            max-width: 90%;
-            max-height: 90%;
-            object-fit: contain;
-            border-radius: 8px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
-            animation: zoomIn 0.3s ease;
+            max-width: 90%; max-height: 90%; object-fit: contain; border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8); animation: zoomIn 0.3s ease;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes zoomIn {
-            from { transform: scale(0.8); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         @media (max-width:480px) {
             .image-lightbox .close-btn { font-size: 2rem; top: 15px; right: 20px; }
         }
@@ -360,22 +334,16 @@
         function saveTokenToStorage(token) { localStorage.setItem(TOKEN_STORAGE_KEY, token); }
 
         // ===== 令牌识别与校验 =====
-        // 识别令牌类型：'classic' | 'fine-grained' | null
         function detectTokenType(token) {
             if (!token) return null;
-            // 经典令牌：ghp_ + 36 位字母数字（总长 40）
             if (/^ghp_[a-zA-Z0-9]{36}$/.test(token)) return 'classic';
-            // 精细粒度令牌：github_pat_ + 22 位字母数字 + _ + 59 位字母数字
             if (/^github_pat_[a-zA-Z0-9]{22}_[a-zA-Z0-9]{59}$/.test(token)) return 'fine-grained';
-            // 兜底：前缀合法但长度格式略有偏差时仍允许尝试（GitHub 端会最终校验）
             if (token.startsWith('ghp_')) return 'classic';
             if (token.startsWith('github_pat_')) return 'fine-grained';
             return null;
         }
 
-        function isValidToken(token) {
-            return detectTokenType(token) !== null;
-        }
+        function isValidToken(token) { return detectTokenType(token) !== null; }
 
         function tokenTypeLabel(type) {
             if (type === 'classic') return '经典令牌';
@@ -426,9 +394,7 @@
 
         function updateRoleUI(role) {
             updateRoleUIOnly(role);
-            if (dataLoaded) {
-                renderView();
-            }
+            if (dataLoaded) { renderView(); }
         }
 
         function initPassword() {
@@ -480,7 +446,6 @@
             return decoder.decode(bytes);
         }
 
-        // 构建写操作失败时的提示，区分令牌类型给出针对性建议
         function buildSaveErrorHint() {
             const type = detectTokenType(getStoredToken());
             if (type === 'fine-grained') {
@@ -645,10 +610,7 @@
         }
 
         function renderView() {
-            if (!dataLoaded) {
-                console.log('⏳ 数据尚未加载，跳过 renderView');
-                return;
-            }
+            if (!dataLoaded) return;
             const params = new URLSearchParams(window.location.search);
             const postId = params.get('post');
             if (postId) {
@@ -709,7 +671,7 @@
             sorted.forEach(post => {
                 if (!post.id) post.id = genId();
                 const author = post.author ? escapeHtml(post.author) : '匿名';
-                const comments = post.comments || [];
+                const comments = post.comments || []; // 依然读取旧评论数据统计
                 const excerpt = post.content.substring(0, 120) + (post.content.length > 120 ? '...' : '');
                 const parsedExcerpt = parseContent(escapeHtml(excerpt));
                 const imgId = post.id % 1000;
@@ -746,32 +708,27 @@
 
         function renderSinglePost(post) {
             const author = post.author ? escapeHtml(post.author) : '匿名';
-            const comments = post.comments || [];
+            const comments = post.comments || []; // 读取旧评论数据
             const parsedContent = parseContent(escapeHtml(post.content));
 
-            let commentsHtml = comments.length === 0 ?
-                `<div class="empty-comment">还没有评论，来说点什么吧</div>` :
-                comments.map((c, idx) => {
-                    const delBtn = (userRole === 'admin') ?
-                        `<button class="del-comment" title="删除评论"><i class="fas fa-times"></i></button>` :
-                        '';
-                    return `
-                        <div class="comment-item" data-postid="${String(post.id)}" data-commentidx="${idx}">
-                            <span class="comment-author">${escapeHtml(c.author)}</span>
-                            <span class="comment-text">${escapeHtml(c.text)}</span>
-                            <span class="comment-time">${formatTime(c.time)}</span>
-                            ${delBtn}
+            // 构建只读的历史评论
+            let legacyCommentsHtml = "";
+            if (comments.length > 0) {
+                legacyCommentsHtml = `
+                    <div class="comment-section" style="margin-top:20px;">
+                        <h3 style="margin-bottom: 12px; font-size: 1.1rem;"><i class="fas fa-comments"></i> 历史评论 (只读)</h3>
+                        <div class="comment-list">
+                            ${comments.map((c, idx) => `
+                                <div class="comment-item">
+                                    <span class="comment-author">${escapeHtml(c.author)}</span>
+                                    <span class="comment-text">${escapeHtml(c.text)}</span>
+                                    <span class="comment-time">${formatTime(c.time)}</span>
+                                </div>
+                            `).join('')}
                         </div>
-                    `;
-                }).join('');
-
-            const commentFormHtml = `
-                <div class="comment-form" data-postid="${String(post.id)}">
-                    <input type="text" placeholder="你的昵称" class="comment-author-input" value="访客" />
-                    <input type="text" placeholder="说点什么…" class="comment-text-input" />
-                    <button class="btn-sm comment-submit">评论</button>
-                </div>
-            `;
+                    </div>
+                `;
+            }
 
             const deletePostBtn = (userRole === 'admin') ?
                 `<button class="delete-post-btn" data-id="${String(post.id)}"><i class="fas fa-trash-alt"></i> 删除文章</button>` :
@@ -785,19 +742,59 @@
                 <div class="post-meta" style="padding:0 0 12px 0;">
                     <span class="date"><i class="far fa-calendar-alt"></i> ${post.date}</span>
                     <span class="post-author"><i class="fas fa-user"></i> ${author}</span>
-                    <span><i class="far fa-comment"></i> ${comments.length} 条评论</span>
+                    <span><i class="far fa-comment"></i> ${comments.length} 条旧评论</span>
                 </div>
                 <div class="post-body" style="font-size:1.1rem; line-height:1.8; padding:0 0 16px 0;">${parsedContent}</div>
                 <div class="post-actions" style="border-top:1px solid var(--border); padding-top:16px; margin-top:8px;">
                     ${deletePostBtn}
                 </div>
-                <div class="comment-section" style="margin-top:20px;">
-                    ${commentFormHtml}
-                    <div class="comment-list">
-                        ${commentsHtml}
-                    </div>
+                
+                <!-- 原有历史评论展示 -->
+                ${legacyCommentsHtml}
+
+                <!-- giscus 评论容器 -->
+                <div class="comment-section" style="margin-top:30px; border-top: 1px dashed var(--border); padding-top: 20px;">
+                    <h3 style="margin-bottom: 16px; font-size: 1.1rem;"><i class="fab fa-github"></i> 留言板</h3>
+                    <div id="giscus-container" style="min-height: 150px;"></div>
                 </div>
             `;
+
+            // 每次渲染文章后初始化 giscus
+            initGiscus(post.id);
+        }
+
+        // 动态加载 giscus 并防止串号
+        function initGiscus(postId) {
+            const container = document.getElementById('giscus-container');
+            if (!container) return;
+
+            // 清空之前的评论区，防止切换文章时残留旧内容
+            container.innerHTML = '';
+
+            const script = document.createElement('script');
+            script.src = 'https://giscus.app/client.js';
+            script.setAttribute('data-repo', 'tdmc123/blog-comments');
+            script.setAttribute('data-repo-id', 'R_kgDOWRxF0g');
+            script.setAttribute('data-category', 'Announcements');
+            script.setAttribute('data-category-id', 'DIC_kwDOWRxF0s4DNXHQ');
+            
+            // 关键：使用 specific 映射，并用 postId 保证不同文章有独立的评论区
+            script.setAttribute('data-mapping', 'specific');
+            script.setAttribute('data-term', 'post-' + postId); 
+
+            script.setAttribute('data-strict', '0');
+            script.setAttribute('data-reactions-enabled', '1');
+            script.setAttribute('data-emit-metadata', '0');
+            script.setAttribute('data-input-position', 'bottom');
+            
+            // 适配你的深色主题
+            script.setAttribute('data-theme', 'dark'); 
+            
+            script.setAttribute('data-lang', 'zh-CN');
+            script.setAttribute('crossorigin', 'anonymous');
+            script.async = true;
+
+            container.appendChild(script);
         }
 
         // ---------- 事件监听 ----------
@@ -825,60 +822,6 @@
             }
         });
 
-        document.addEventListener('click', function(e) {
-            const delCommentBtn = e.target.closest('.del-comment');
-            if (delCommentBtn) {
-                if (userRole !== 'admin') { alert('⚠️ 权限不足'); return; }
-                const commentItem = delCommentBtn.closest('.comment-item');
-                if (!commentItem) return;
-                const postId = commentItem.dataset.postid;
-                const idx = Number(commentItem.dataset.commentidx);
-                if (!postId || isNaN(idx)) return;
-                if (!confirm('删除这条评论？')) return;
-                const oldPosts = JSON.parse(JSON.stringify(posts));
-                const post = posts.find(p => String(p.id) === postId);
-                if (post && post.comments && post.comments.length > idx) {
-                    post.comments.splice(idx, 1);
-                    savePostsToGitHub(posts, oldPosts).then(() => renderView());
-                }
-            }
-        });
-
-        document.addEventListener('click', function(e) {
-            const submitBtn = e.target.closest('.comment-submit');
-            if (submitBtn) {
-                const form = submitBtn.closest('.comment-form');
-                if (!form) return;
-                const postId = form.dataset.postid;
-                if (!postId) return;
-                const authorInput = form.querySelector('.comment-author-input');
-                const textInput = form.querySelector('.comment-text-input');
-                const author = authorInput.value.trim() || '匿名';
-                const text = textInput.value.trim();
-                if (!text) { alert('评论内容不能为空'); return; }
-                const oldPosts = JSON.parse(JSON.stringify(posts));
-                const post = posts.find(p => String(p.id) === postId);
-                if (!post) { alert('文章不存在'); return; }
-                if (!post.comments) post.comments = [];
-                post.comments.push({ author, text, time: new Date().toISOString() });
-                savePostsToGitHub(posts, oldPosts).then(() => renderView());
-            }
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                const input = e.target.closest('.comment-text-input');
-                if (input) {
-                    e.preventDefault();
-                    const form = input.closest('.comment-form');
-                    if (form) {
-                        const submitBtn = form.querySelector('.comment-submit');
-                        if (submitBtn) submitBtn.click();
-                    }
-                }
-            }
-        });
-
         // ---------- 发布文章 ----------
         publishForm.addEventListener('submit', function(e) {
             e.preventDefault();
@@ -900,7 +843,7 @@
                 tag: tag,
                 author: author,
                 date: new Date().toISOString().slice(0, 10),
-                comments: []
+                comments: [] // 保持新文章原有数据结构
             };
             
             posts.push(newPost);
