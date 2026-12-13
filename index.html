@@ -64,7 +64,9 @@
         .blog-motto .motto-icon { font-size:2.4rem; color:var(--accent); margin-bottom:8px; }
         .blog-motto .motto-text { font-size:1.2rem; color:#d0d0d0; line-height:1.8; font-style:italic; }
         .blog-motto .motto-author { margin-top:8px; color:var(--muted); font-size:.95rem; }
-        .publish-section { background:var(--card); border-radius:var(--radius); padding:24px 28px; margin-bottom:40px; border:1px solid var(--border); box-shadow:var(--shadow); }
+        
+        /* 写文章模块：默认隐藏，通过 JS 控制显示 */
+        .publish-section { display: none; background:var(--card); border-radius:var(--radius); padding:24px 28px; margin-bottom:40px; border:1px solid var(--border); box-shadow:var(--shadow); }
         .publish-section h2 { font-size:1.3rem; font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
         .publish-section h2 i { color:var(--accent); }
         .publish-form { display:flex; flex-direction:column; gap:14px; }
@@ -77,8 +79,16 @@
         .btn { background:var(--accent); color:#fff; border:none; padding:12px 28px; border-radius:30px; font-weight:600; font-size:1rem; cursor:pointer; transition:background .2s,transform .1s; align-self:flex-start; display:inline-flex; align-items:center; gap:8px; }
         .btn:hover { background:var(--accent-hover); transform:scale(1.01); }
         .btn:active { transform:scale(.97); }
-        .section-title { font-size:1.6rem; font-weight:600; margin-bottom:24px; display:flex; align-items:center; gap:12px; }
+
+        /* 列表头与搜索框 */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .section-title { font-size:1.6rem; font-weight:600; display:flex; align-items:center; gap:12px; }
         .section-title i { color:var(--accent); font-size:1.4rem; }
+        .search-box { position: relative; width: 300px; max-width: 100%; }
+        .search-box input { width: 100%; padding: 10px 16px 10px 40px; border-radius: 30px; border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none; font-size: .95rem; transition: border .2s, box-shadow .2s; }
+        .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,158,255,.2); }
+        .search-box i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
         .post-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:24px; }
         .post-item { background:var(--card); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); transition:transform .25s,box-shadow .25s; overflow:hidden; cursor:pointer; }
         .post-item:hover { transform:translateY(-4px); box-shadow:0 16px 48px rgba(0,0,0,0.8); }
@@ -157,6 +167,7 @@
         @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         @media (max-width:480px) {
             .image-lightbox .close-btn { font-size: 2rem; top: 15px; right: 20px; }
+            .search-box { width: 100%; }
         }
     </style>
 </head>
@@ -168,8 +179,8 @@
             <span class="logo"><i class="fas fa-cube"></i> 铜锭的博客</span>
             <nav class="nav-links">
                 <a href="/" id="homeLink">首页</a>
-                <a href="#publish" id="writeLink">写文章</a>
-                <a id="saveBtn" style="cursor:pointer;">保存</a>
+                <a href="#publish" id="writeLink" style="display: none;">写文章</a> <!-- 默认隐藏写文章导航 -->
+                <a id="saveBtn" style="cursor:pointer; display: none;">保存</a> <!-- 默认隐藏保存 -->
                 <a href="/about">关于</a>
                 <button class="refresh-btn" id="refreshBtn"><i class="fas fa-sync"></i> 刷新</button>
                 <span id="roleBadge" style="font-size:0.8rem; padding:2px 10px; border-radius:12px; background:#888; color:#fff;">🔒 未验证</span>
@@ -229,6 +240,7 @@
 
         </div>
 
+        <!-- 发布文章模块，默认隐藏，由 JS 控制 -->
         <section class="publish-section" id="publish">
             <h2><i class="fas fa-feather-alt"></i> 发布新文章</h2>
             <form class="publish-form" id="publishForm">
@@ -251,7 +263,15 @@
         </section>
 
         <div id="postListContainer" class="post-list-container">
-            <div class="section-title"><i class="fas fa-pen-fancy"></i> 全部文章</div>
+            <!-- 增加搜索框 -->
+            <div class="section-header">
+                <div class="section-title"><i class="fas fa-pen-fancy"></i> 全部文章</div>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="搜索文章标题、内容或标签..." />
+                </div>
+            </div>
+            
             <div class="post-list" id="postList">
                 <div class="loading-tip"><i class="fas fa-spinner fa-spin"></i> 加载文章中...</div>
             </div>
@@ -296,6 +316,7 @@
         const singlePostContent = document.getElementById('singlePostContent');
         const backToList = document.getElementById('backToList');
         const publishForm = document.getElementById('publishForm');
+        const publishSection = document.getElementById('publish'); // 写文章区块
         const saveBtn = document.getElementById('saveBtn');
         const refreshBtn = document.getElementById('refreshBtn');
         const tokenInput = document.getElementById('tokenInput');
@@ -307,6 +328,7 @@
         const roleBadge = document.getElementById('roleBadge');
         const homeLink = document.getElementById('homeLink');
         const writeLink = document.getElementById('writeLink');
+        const searchInput = document.getElementById('searchInput'); // 搜索框
 
         // ===== 图片放大功能 =====
         function openLightbox(src) {
@@ -393,6 +415,7 @@
             return null;
         }
 
+        // 核心：控制各个元素的权限显示/隐藏
         function updateRoleUIOnly(role) {
             userRole = role;
             if (role === 'admin') {
@@ -400,16 +423,31 @@
                 roleBadge.style.background = '#4caf50';
                 passwordStatus.innerHTML = '✅ 管理员';
                 passwordStatus.className = 'token-status valid';
+                
+                // 管理员显示写文章模块
+                publishSection.style.display = 'block';
+                writeLink.style.display = 'block';
+                saveBtn.style.display = 'block';
             } else if (role === 'guest') {
                 roleBadge.textContent = '👤 访客';
                 roleBadge.style.background = '#555';
                 passwordStatus.innerHTML = '✅ 访客';
                 passwordStatus.className = 'token-status valid';
+                
+                // 访客隐藏写文章模块
+                publishSection.style.display = 'none';
+                writeLink.style.display = 'none';
+                saveBtn.style.display = 'none';
             } else {
                 roleBadge.textContent = '🔒 未验证';
                 roleBadge.style.background = '#888';
                 passwordStatus.innerHTML = '⚪ 未输入密码';
                 passwordStatus.className = 'token-status';
+                
+                // 未验证隐藏写文章模块
+                publishSection.style.display = 'none';
+                writeLink.style.display = 'none';
+                saveBtn.style.display = 'none';
             }
         }
 
@@ -647,8 +685,22 @@
             postListContainer.style.display = 'block';
             singlePostContainer.classList.remove('active');
             singlePostContainer.style.display = 'none';
-            document.getElementById('publish').style.display = 'block';
-            renderPosts(posts);
+            
+            // 权限控制写文章模块显示
+            if (userRole === 'admin') {
+                publishSection.style.display = 'block';
+            } else {
+                publishSection.style.display = 'none';
+            }
+
+            // 如果存在搜索词，保留搜索状态重新渲染
+            const keyword = searchInput.value.trim();
+            if (keyword) {
+                filterPosts(keyword);
+            } else {
+                renderPosts(posts);
+            }
+
             if (window.location.search) {
                 const url = window.location.pathname;
                 window.history.replaceState({}, '', url);
@@ -667,7 +719,7 @@
             postListContainer.style.display = 'none';
             singlePostContainer.style.display = 'block';
             singlePostContainer.classList.add('active');
-            document.getElementById('publish').style.display = 'none';
+            publishSection.style.display = 'none'; // 详情页始终隐藏写文章模块
             renderSinglePost(post);
             if (window.location.search !== `?post=${idStr}`) {
                 window.history.pushState({}, '', `?post=${idStr}`);
@@ -675,12 +727,25 @@
             currentPostId = post.id;
         }
 
+        // 搜索过滤逻辑
+        function filterPosts(keyword) {
+            const lowerKeyword = keyword.toLowerCase();
+            const filtered = posts.filter(post => {
+                const titleMatch = post.title && post.title.toLowerCase().includes(lowerKeyword);
+                const contentMatch = post.content && post.content.toLowerCase().includes(lowerKeyword);
+                const tagMatch = post.tag && post.tag.toLowerCase().includes(lowerKeyword);
+                const authorMatch = post.author && post.author.toLowerCase().includes(lowerKeyword);
+                return titleMatch || contentMatch || tagMatch || authorMatch;
+            });
+            renderPosts(filtered);
+        }
+
         function renderPosts(postsData) {
             if (!postsData || postsData.length === 0) {
                 postListEl.innerHTML = `
                     <div style="text-align:center; padding:40px 0; color:var(--muted); grid-column:1/-1;">
                         <i class="fas fa-inbox" style="font-size:2rem; display:block; margin-bottom:12px;"></i>
-                        还没有文章，发布第一篇吧！
+                        没有找到匹配的文章
                     </div>
                 `;
                 return;
@@ -692,7 +757,7 @@
             sorted.forEach(post => {
                 if (!post.id) post.id = genId();
                 const author = post.author ? escapeHtml(post.author) : '匿名';
-                const comments = post.comments || []; // 依然读取旧评论数据统计
+                const comments = post.comments || []; 
                 const excerpt = post.content.substring(0, 120) + (post.content.length > 120 ? '...' : '');
                 const parsedExcerpt = parseContent(escapeHtml(excerpt));
                 const imgId = post.id % 1000;
@@ -729,10 +794,9 @@
 
         function renderSinglePost(post) {
             const author = post.author ? escapeHtml(post.author) : '匿名';
-            const comments = post.comments || []; // 读取旧评论数据
+            const comments = post.comments || []; 
             const parsedContent = parseContent(escapeHtml(post.content));
 
-            // 构建只读的历史评论
             let legacyCommentsHtml = "";
             if (comments.length > 0) {
                 legacyCommentsHtml = `
@@ -770,26 +834,20 @@
                     ${deletePostBtn}
                 </div>
                 
-                <!-- 原有历史评论展示 -->
                 ${legacyCommentsHtml}
 
-                <!-- giscus 评论容器 -->
                 <div class="comment-section" style="margin-top:30px; border-top: 1px dashed var(--border); padding-top: 20px;">
                     <h3 style="margin-bottom: 16px; font-size: 1.1rem;"><i class="fab fa-github"></i> 留言板</h3>
                     <div id="giscus-container" style="min-height: 150px;"></div>
                 </div>
             `;
 
-            // 每次渲染文章后初始化 giscus
             initGiscus(post.id);
         }
 
-        // 动态加载 giscus 并防止串号
         function initGiscus(postId) {
             const container = document.getElementById('giscus-container');
             if (!container) return;
-
-            // 清空之前的评论区，防止切换文章时残留旧内容
             container.innerHTML = '';
 
             const script = document.createElement('script');
@@ -798,19 +856,13 @@
             script.setAttribute('data-repo-id', 'R_kgDOWRxF0g');
             script.setAttribute('data-category', 'Announcements');
             script.setAttribute('data-category-id', 'DIC_kwDOWRxF0s4DNXHQ');
-            
-            // 关键：使用 specific 映射，并用 postId 保证不同文章有独立的评论区
             script.setAttribute('data-mapping', 'specific');
             script.setAttribute('data-term', 'post-' + postId); 
-
             script.setAttribute('data-strict', '0');
             script.setAttribute('data-reactions-enabled', '1');
             script.setAttribute('data-emit-metadata', '0');
             script.setAttribute('data-input-position', 'bottom');
-            
-            // 适配你的深色主题
             script.setAttribute('data-theme', 'dark'); 
-            
             script.setAttribute('data-lang', 'zh-CN');
             script.setAttribute('crossorigin', 'anonymous');
             script.async = true;
@@ -819,6 +871,16 @@
         }
 
         // ---------- 事件监听 ----------
+        // 搜索框输入实时过滤
+        searchInput.addEventListener('input', function(e) {
+            const keyword = e.target.value.trim();
+            if (keyword) {
+                filterPosts(keyword);
+            } else {
+                renderPosts(posts);
+            }
+        });
+
         document.addEventListener('click', function(e) {
             const item = e.target.closest('.post-item');
             if (item) {
@@ -846,6 +908,8 @@
         // ---------- 发布文章 ----------
         publishForm.addEventListener('submit', function(e) {
             e.preventDefault();
+            if (userRole !== 'admin') { alert('⚠️ 只有管理员可以发布文章'); return; }
+
             const title = document.getElementById('postTitle').value.trim();
             const content = document.getElementById('postContent').value.trim();
             const tag = document.getElementById('postTag').value;
@@ -864,7 +928,7 @@
                 tag: tag,
                 author: author,
                 date: new Date().toISOString().slice(0, 10),
-                comments: [] // 保持新文章原有数据结构
+                comments: []
             };
             
             posts.push(newPost);
@@ -879,6 +943,7 @@
         // ---------- 导航 ----------
         homeLink.addEventListener('click', function(e) {
             e.preventDefault();
+            searchInput.value = ''; // 返回首页清空搜索
             showList();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -891,10 +956,13 @@
 
         writeLink.addEventListener('click', function(e) {
             e.preventDefault();
-            document.getElementById('publish').scrollIntoView({ behavior: 'smooth' });
+            if (userRole === 'admin') {
+                publishSection.scrollIntoView({ behavior: 'smooth' });
+            }
         });
 
         saveBtn.addEventListener('click', function() {
+            if (userRole !== 'admin') return;
             if (posts.length === 0) { alert('暂无数据可保存'); return; }
             savePostsToGitHub(posts);
         });
