@@ -4,9 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>铜锭的博客</title>
+
+    <!-- Favicon -->
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/tdmc123/picx-images-hosting/main/Copper_Ingot_JE2_BE1.8c593c.png">
     <link rel="shortcut icon" type="image/png" href="https://raw.githubusercontent.com/tdmc123/picx-images-hosting/main/Copper_Ingot_JE2_BE1.8c593c.png">
     <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/tdmc123/picx-images-hosting/main/Copper_Ingot_JE2_BE1.8c593c.png">
+
     <!-- 在 head 最前面拦截 giscus 登录参数，防止被路由清除 -->
     <script>
         (function captureGiscusSession() {
@@ -14,9 +17,7 @@
                 const url = new URL(window.location.href);
                 const token = url.searchParams.get('giscus');
                 if (token) {
-                    // 将登录 token 存入 localStorage，giscus iframe 会自动读取
                     localStorage.setItem('giscus-session', JSON.stringify(token));
-                    // 清理 URL 中的 giscus 参数，保持地址栏干净
                     url.searchParams.delete('giscus');
                     window.history.replaceState({}, '', url.pathname + url.search + url.hash);
                 }
@@ -25,23 +26,25 @@
             }
         })();
     </script>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         :root { --bg:#121212; --card:#1e1e1e; --border:#333; --text:#e4e4e4; --muted:#aaa; --accent:#4a9eff; --accent-hover:#6aafff; --radius:20px; --shadow:0 8px 28px rgba(0,0,0,0.6); }
         body { font-family:'Segoe UI',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding:0 20px; }
         .container { max-width:1200px; margin:0 auto; padding:20px 0 40px; }
+
         .site-header { display:flex; justify-content:space-between; align-items:center; padding:24px 0 16px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:12px; }
-        .logo { font-size:1.9rem; font-weight:700; background:linear-gradient(135deg,#4a9eff,#7a6eff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .logo { font-size:1.9rem; font-weight:700; background:linear-gradient(135deg,#4a9eff,#7a6eff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-decoration:none; }
         .logo i { -webkit-text-fill-color:initial; color:var(--accent); margin-right:4px; }
         .nav-links { display:flex; gap:28px; font-weight:500; font-size:1rem; flex-wrap:wrap; align-items:center; }
         .nav-links a { color:var(--text); transition:color .2s; position:relative; cursor:pointer; text-decoration:none; }
         .nav-links a::after { content:''; position:absolute; left:0; bottom:-4px; width:0; height:2px; background:var(--accent); transition:width .25s; }
         .nav-links a:hover { color:var(--accent); }
         .nav-links a:hover::after { width:100%; }
-        .nav-links .btn-link { background:var(--accent); color:#fff; padding:6px 16px; border-radius:30px; text-decoration:none; transition:background .2s; }
-        .nav-links .btn-link:hover { background:var(--accent-hover); }
-        .nav-links .btn-link::after { display:none; }
+        .refresh-btn { background:var(--accent); color:#fff; border:none; padding:6px 16px; border-radius:30px; cursor:pointer; font-size:.8rem; transition:background .2s; display:inline-flex; align-items:center; gap:6px; }
+        .refresh-btn:hover { background:var(--accent-hover); }
+
         .profile-card { display:flex; align-items:center; gap:30px; background:var(--card); border-radius:var(--radius); padding:32px 36px; margin:36px 0 44px; box-shadow:var(--shadow); border:1px solid var(--border); flex-wrap:wrap; }
         .avatar { flex-shrink:0; width:110px; height:110px; border-radius:50%; background:linear-gradient(135deg,#2a2a3a,#3a3a4a); display:flex; align-items:center; justify-content:center; font-size:3.2rem; color:#c0c0d0; box-shadow:0 4px 12px rgba(0,0,0,.3); user-select:none; overflow:hidden; }
         .avatar img { width:100%; height:100%; object-fit:cover; display:block; image-rendering:pixelated; }
@@ -51,40 +54,12 @@
         .social-links a { color:var(--muted); transition:color .2s,transform .15s; display:inline-flex; align-items:center; gap:6px; font-size:.95rem; text-decoration:none; }
         .social-links a i { font-size:1.3rem; }
         .social-links a:hover { color:var(--accent); transform:translateY(-2px); }
-        .token-settings { background:var(--card); border-radius:var(--radius); padding:20px 24px; margin-bottom:16px; border:1px solid var(--border); box-shadow:var(--shadow); display:flex; flex-direction:column; gap:8px; }
-        .token-settings label { font-weight:500; color:var(--muted); display:flex; align-items:center; gap:6px; }
-        .token-settings .token-row { display:flex; gap:12px; width:100%; align-items:center; flex-wrap:wrap; }
-        .token-settings input { flex:1; min-width:200px; padding:8px 14px; border:1px solid var(--border); border-radius:30px; background:#2a2a2a; color:#e4e4e4; font-size:.9rem; outline:none; transition:border-color .2s; }
-        .token-settings input:focus { border-color:var(--accent); }
-        .token-settings .btn-sm { padding:8px 20px; background:var(--accent); color:#fff; border:none; border-radius:30px; cursor:pointer; font-weight:500; transition:background .2s; white-space:nowrap; }
-        .token-settings .btn-sm:hover { background:var(--accent-hover); }
-        .token-status { color:var(--muted); font-size:.9rem; }
-        .token-status .valid { color:#4caf50; }
-        .token-status .invalid { color:#f44336; }
-        .token-hint { font-size:.8rem; color:#888; line-height:1.5; }
-        .token-hint code { background:#2a2a2a; padding:1px 6px; border-radius:6px; color:#b0b0b0; font-size:.78rem; }
-        .password-settings { margin-bottom:30px; }
+
         .blog-motto { background:var(--card); border-radius:var(--radius); padding:28px 32px; margin-bottom:40px; border:1px solid var(--border); box-shadow:var(--shadow); text-align:center; }
         .blog-motto .motto-icon { font-size:2.4rem; color:var(--accent); margin-bottom:8px; }
         .blog-motto .motto-text { font-size:1.2rem; color:#d0d0d0; line-height:1.8; font-style:italic; }
         .blog-motto .motto-author { margin-top:8px; color:var(--muted); font-size:.95rem; }
-        
-        /* 写文章模块：默认隐藏，通过 JS 控制显示 */
-        .publish-section { display: none; background:var(--card); border-radius:var(--radius); padding:24px 28px; margin-bottom:40px; border:1px solid var(--border); box-shadow:var(--shadow); }
-        .publish-section h2 { font-size:1.3rem; font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
-        .publish-section h2 i { color:var(--accent); }
-        .publish-form { display:flex; flex-direction:column; gap:14px; }
-        .publish-form input, .publish-form textarea, .publish-form select { font-family:inherit; font-size:1rem; padding:12px 16px; border:1px solid var(--border); border-radius:12px; background:#2a2a2a; color:#e4e4e4; transition:border .2s,box-shadow .2s; width:100%; }
-        .publish-form input:focus, .publish-form textarea:focus, .publish-form select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(74,158,255,.2); }
-        .publish-form textarea { resize:vertical; min-height:90px; }
-        .form-row { display:flex; gap:14px; flex-wrap:wrap; }
-        .form-row input { flex:2; min-width:160px; }
-        .form-row select { flex:1; min-width:120px; background:#2a2a2a; color:#e4e4e4; }
-        .btn { background:var(--accent); color:#fff; border:none; padding:12px 28px; border-radius:30px; font-weight:600; font-size:1rem; cursor:pointer; transition:background .2s,transform .1s; align-self:flex-start; display:inline-flex; align-items:center; gap:8px; }
-        .btn:hover { background:var(--accent-hover); transform:scale(1.01); }
-        .btn:active { transform:scale(.97); }
 
-        /* 列表头与搜索框 */
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
         .section-title { font-size:1.6rem; font-weight:600; display:flex; align-items:center; gap:12px; }
         .section-title i { color:var(--accent); font-size:1.4rem; }
@@ -107,26 +82,18 @@
         .post-tags .tag { background:#2a2a2a; padding:2px 12px; border-radius:30px; font-size:.7rem; font-weight:500; color:#b0b0b0; }
         .post-excerpt { font-size:.9rem; color:#ccc; line-height:1.5; margin-bottom:8px; }
         .post-excerpt img { max-width:100%; height:auto; border-radius:8px; max-height:120px; object-fit:cover; cursor:pointer; }
-        .post-actions { margin-top:12px; border-top:1px solid var(--border); padding-top:12px; display:flex; gap:12px; flex-wrap:wrap; }
-        .post-actions button { background:none; border:none; font-size:.8rem; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:20px; transition:background .2s,color .2s; }
-        .post-actions button:hover { background:#2a2a2a; color:var(--accent); }
-        .post-actions .delete-btn:hover { color:#ff5a5a; }
-        
-        /* 历史评论展示区 */
+
         .comment-section { margin-top:16px; padding-top:16px; border-top:1px dashed var(--border); }
         .comment-list { display:flex; flex-direction:column; gap:10px; }
         .comment-item { background:#2a2a2a; padding:10px 16px; border-radius:14px; font-size:.92rem; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
         .comment-item .comment-author { font-weight:600; color:var(--accent); }
         .comment-item .comment-text { flex:1; min-width:100px; color:#d0d0d0; }
         .comment-item .comment-time { font-size:.75rem; color:var(--muted); }
-        .empty-comment { color:var(--muted); font-size:.9rem; padding:6px 0; }
-        
+
         .site-footer { margin-top:56px; padding-top:28px; border-top:1px solid var(--border); text-align:center; color:var(--muted); font-size:.9rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
         .site-footer a { color:var(--accent); text-decoration:none; }
         .site-footer a:hover { text-decoration:underline; }
         .loading-tip { text-align:center; padding:40px 0; color:var(--muted); font-size:1.1rem; }
-        .refresh-btn { background:var(--accent); color:#fff; border:none; padding:6px 16px; border-radius:30px; cursor:pointer; font-size:.8rem; transition:background .2s; }
-        .refresh-btn:hover { background:var(--accent-hover); }
         .post-author { font-weight:500; color:var(--accent); margin-right:8px; }
         .back-link { display:inline-block; margin-bottom:20px; color:var(--accent); text-decoration:none; font-weight:500; transition:color .2s; }
         .back-link:hover { color:var(--accent-hover); text-decoration:underline; }
@@ -134,39 +101,18 @@
         .single-post.active { display:block; }
         .post-list-container { display:block; }
         .post-list-container.hidden { display:none; }
-        /* 文章详情页隐藏 */
         .hide-on-single { display:flex; flex-direction:column; }
         .single-post-active .hide-on-single { display:none !important; }
-        /* 文章图片样式 */
         .post-body img { max-width:100%; height:auto; border-radius:12px; margin:12px 0; display:block; cursor:pointer; }
         .post-body img[align="center"] { margin-left:auto; margin-right:auto; }
         .post-body img:hover { transform:scale(1.02); transition:transform 0.2s; }
 
-        /* ===== 图片放大弹窗 ===== */
-        .image-lightbox {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.92);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            animation: fadeIn 0.3s ease;
-        }
+        /* 图片放大弹窗 */
+        .image-lightbox { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.92); z-index: 9999; justify-content: center; align-items: center; animation: fadeIn 0.3s ease; }
         .image-lightbox.show { display: flex; }
-        .image-lightbox .close-btn {
-            position: absolute; top: 20px; right: 30px; color: #fff;
-            font-size: 2.5rem; cursor: pointer; transition: transform 0.2s;
-            z-index: 10000; background: none; border: none; font-family: 'Segoe UI', sans-serif;
-        }
+        .image-lightbox .close-btn { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 2.5rem; cursor: pointer; transition: transform 0.2s; z-index: 10000; background: none; border: none; font-family: 'Segoe UI', sans-serif; }
         .image-lightbox .close-btn:hover { transform: rotate(90deg); }
-        .image-lightbox img {
-            max-width: 90%; max-height: 90%; object-fit: contain; border-radius: 8px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.8); animation: zoomIn 0.3s ease;
-        }
+        .image-lightbox img { max-width: 90%; max-height: 90%; object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); animation: zoomIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         @media (max-width:480px) {
@@ -180,14 +126,12 @@
     <div class="container" id="mainContainer">
 
         <header class="site-header">
-            <span class="logo"><i class="fas fa-cube"></i> 铜锭的博客</span>
+            <a href="/" class="logo" id="homeLink"><i class="fas fa-cube"></i> 铜锭的博客</a>
             <nav class="nav-links">
-                <a href="/" id="homeLink">首页</a>
-                <a href="#publish" id="writeLink" style="display: none;">写文章</a> <!-- 默认隐藏写文章导航 -->
-                <a id="saveBtn" style="cursor:pointer; display: none;">保存</a> <!-- 默认隐藏保存 -->
+                <a href="/" id="navHome">首页</a>
+                <a href="/admin" id="adminLink"><i class="fas fa-shield-halved"></i> 管理后台</a>
                 <a href="/about">关于</a>
                 <button class="refresh-btn" id="refreshBtn"><i class="fas fa-sync"></i> 刷新</button>
-                <span id="roleBadge" style="font-size:0.8rem; padding:2px 10px; border-radius:12px; background:#888; color:#fff;">🔒 未验证</span>
             </nav>
         </header>
 
@@ -210,33 +154,6 @@
                         <br>
                         <a href="mailto:tdmc@tongding.org"><i class="fas fa-envelope"></i> 邮件：tdmc@tongding.org</a>
                     </div>
-                    <div class="tokens">
-                        <a href="https://webnote.cc/p/0f49393138fe10b2" target="_blank"><i class="fas fa-key"></i> <strong> 获取访客token</strong></a>
-                        <a href="https://webnote.cc/p/ea63a0d7413cf4b8" target="_blank"><i class="fas fa-king"></i> <strong> 获取管理token</strong></a>
-                    </div>
-                </div>
-            </section>
-
-            <section class="token-settings" id="tokenSettings">
-                <label for="tokenInput"><i class="fas fa-key"></i> GitHub Token</label>
-                <div class="token-row">
-                    <input type="text" id="tokenInput" placeholder="粘贴 GitHub Personal Access Token（经典或精细粒度均可）" />
-                    <button class="btn-sm" id="saveTokenBtn">保存 Token</button>
-                    <span class="token-status" id="tokenStatus">⚪ 未设置</span>
-                </div>
-                <div class="token-hint">
-                    支持两种令牌：<br />
-                    • 经典令牌：以 <code>ghp_</code> 开头<br />
-                    • 精细粒度令牌：以 <code>github_pat_</code> 开头
-                </div>
-            </section>
-
-            <section class="token-settings password-settings" id="passwordSettings">
-                <label for="passwordInput"><i class="fas fa-lock"></i> 访问密码(访客无需输入)</label>
-                <div class="token-row">
-                    <input type="password" id="passwordInput" placeholder="请输入密码" />
-                    <button class="btn-sm" id="savePasswordBtn">验证密码</button>
-                    <span class="token-status" id="passwordStatus">⚪ 未输入密码</span>
                 </div>
             </section>
 
@@ -251,30 +168,7 @@
 
         </div>
 
-        <!-- 发布文章模块，默认隐藏，由 JS 控制 -->
-        <section class="publish-section" id="publish">
-            <h2><i class="fas fa-feather-alt"></i> 发布新文章</h2>
-            <form class="publish-form" id="publishForm">
-                <div class="form-row">
-                    <input type="text" id="postTitle" placeholder="文章标题 *" required />
-                    <select id="postTag">
-                        <option value="技术">技术</option>
-                        <option value="生活">生活</option>
-                        <option value="读书">读书</option>
-                        <option value="随笔">随笔</option>
-                        <option value="算法">算法</option>
-                    </select>
-                </div>
-                <div class="form-row">
-                    <input type="text" id="postAuthor" placeholder="作者名称（留空则显示“匿名”）" />
-                </div>
-                <textarea id="postContent" placeholder="写点什么… (支持纯文本 + 图片语法 ![](url) 或 [文字](图片链接))" required></textarea>
-                <button type="submit" class="btn"><i class="fas fa-paper-plane"></i> 发布</button>
-            </form>
-        </section>
-
         <div id="postListContainer" class="post-list-container">
-            <!-- 增加搜索框 -->
             <div class="section-header">
                 <div class="section-title"><i class="fas fa-pen-fancy"></i> 全部文章</div>
                 <div class="search-box">
@@ -296,12 +190,12 @@
         </div>
 
         <footer class="site-footer">
-            <span>&copy; 2027 铜锭 · <a href="https://beian.miit.gov.cn/" target="_blank">无备案</a></span>
+            <span>&copy; 2026 铜锭 · <a href="https://beian.miit.gov.cn/" target="_blank">无备案</a></span>
         </footer>
 
     </div>
 
-    <!-- ===== 图片放大弹窗 ===== -->
+    <!-- 图片放大弹窗 -->
     <div class="image-lightbox" id="imageLightbox" onclick="closeLightbox(event)">
         <button class="close-btn" onclick="closeLightbox()">✕</button>
         <img id="lightboxImage" src="" alt="放大图片" />
@@ -311,13 +205,9 @@
         const REPO_OWNER = 'tdmc123';
         const REPO_NAME = 'tdmc123.github.io';
         const FILE_PATH = 'posts.json';
-        const TOKEN_STORAGE_KEY = 'github_token';
-        const PASSWORD_STORAGE_KEY = 'blog_password';
 
         let posts = [];
-        let userRole = null;
         let currentPostId = null;
-        let isSaving = false;
         let dataLoaded = false;
 
         const container = document.getElementById('mainContainer');
@@ -326,22 +216,12 @@
         const singlePostContainer = document.getElementById('singlePostContainer');
         const singlePostContent = document.getElementById('singlePostContent');
         const backToList = document.getElementById('backToList');
-        const publishForm = document.getElementById('publishForm');
-        const publishSection = document.getElementById('publish'); // 写文章区块
-        const saveBtn = document.getElementById('saveBtn');
         const refreshBtn = document.getElementById('refreshBtn');
-        const tokenInput = document.getElementById('tokenInput');
-        const saveTokenBtn = document.getElementById('saveTokenBtn');
-        const tokenStatus = document.getElementById('tokenStatus');
-        const passwordInput = document.getElementById('passwordInput');
-        const savePasswordBtn = document.getElementById('savePasswordBtn');
-        const passwordStatus = document.getElementById('passwordStatus');
-        const roleBadge = document.getElementById('roleBadge');
         const homeLink = document.getElementById('homeLink');
-        const writeLink = document.getElementById('writeLink');
-        const searchInput = document.getElementById('searchInput'); // 搜索框
+        const navHome = document.getElementById('navHome');
+        const searchInput = document.getElementById('searchInput');
 
-        // ===== 图片放大功能 =====
+        // ===== 图片放大 =====
         function openLightbox(src) {
             const lightbox = document.getElementById('imageLightbox');
             const img = document.getElementById('lightboxImage');
@@ -356,7 +236,6 @@
             lightbox.classList.remove('show');
             document.body.style.overflow = '';
         }
-        // ESC 键关闭
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') closeLightbox();
         });
@@ -364,123 +243,17 @@
         // ===== 解析图片和链接语法 =====
         function parseContent(text) {
             if (!text) return '';
-            
-            // 1. 先处理图片语法 ![alt](url)
             let result = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function(match, alt, url) {
                 return `<img src="${url}" alt="${alt || '图片'}" onclick="openLightbox('${url}')" style="max-width:100%; border-radius:12px; margin:12px 0; display:block; cursor:pointer;" loading="lazy" />`;
             });
-            
-            // 2. 再处理普通链接 [text](url)
             result = result.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(match, textContent, url) {
                 if (url.match(/\.(png|jpg|jpeg|gif|webp|svg|bmp|ico)(\?.*)?$/i) || url.includes('image_hosting')) {
                     return `<img src="${url}" alt="${textContent}" onclick="openLightbox('${url}')" style="max-width:100%; border-radius:12px; margin:12px 0; display:block; cursor:pointer;" loading="lazy" />`;
                 }
                 return `<a href="${url}" target="_blank" style="color:var(--accent); text-decoration:underline;">${textContent}</a>`;
             });
-            
-            // 3. 处理换行：将 \r\n 或 \n 替换为 <br>
             result = result.replace(/\r?\n/g, '<br>');
-            
             return result;
-        }
-
-        function getStoredToken() { return localStorage.getItem(TOKEN_STORAGE_KEY) || ''; }
-        function saveTokenToStorage(token) { localStorage.setItem(TOKEN_STORAGE_KEY, token); }
-
-        // ===== 令牌识别与校验 =====
-        function detectTokenType(token) {
-            if (!token) return null;
-            if (/^ghp_[a-zA-Z0-9]{36}$/.test(token)) return 'classic';
-            if (/^github_pat_[a-zA-Z0-9]{22}_[a-zA-Z0-9]{59}$/.test(token)) return 'fine-grained';
-            if (token.startsWith('ghp_')) return 'classic';
-            if (token.startsWith('github_pat_')) return 'fine-grained';
-            return null;
-        }
-
-        function isValidToken(token) { return detectTokenType(token) !== null; }
-
-        function tokenTypeLabel(type) {
-            if (type === 'classic') return '经典令牌';
-            if (type === 'fine-grained') return '精细粒度令牌';
-            return '未知';
-        }
-
-        function updateTokenStatus() {
-            const token = getStoredToken();
-            const type = detectTokenType(token);
-            if (type) {
-                tokenStatus.innerHTML = `✅ 已设置 ${tokenTypeLabel(type)} (${token.slice(0, 12)}...)`;
-                tokenStatus.className = 'token-status valid';
-            } else {
-                tokenStatus.innerHTML = '⚪ 未设置 Token';
-                tokenStatus.className = 'token-status';
-            }
-            tokenInput.value = token;
-        }
-
-        function getStoredPassword() { return localStorage.getItem(PASSWORD_STORAGE_KEY) || ''; }
-        function savePasswordToStorage(pwd) { localStorage.setItem(PASSWORD_STORAGE_KEY, pwd); }
-        function verifyPassword(pwd) {
-            if (pwd === '258088') return 'admin';
-            if (pwd === '123456') return 'guest';
-            return null;
-        }
-
-        // 核心：控制各个元素的权限显示/隐藏
-        function updateRoleUIOnly(role) {
-            userRole = role;
-            if (role === 'admin') {
-                roleBadge.textContent = '👑 管理员';
-                roleBadge.style.background = '#4caf50';
-                passwordStatus.innerHTML = '✅ 管理员';
-                passwordStatus.className = 'token-status valid';
-                
-                // 管理员显示写文章模块
-                publishSection.style.display = 'block';
-                writeLink.style.display = 'block';
-                saveBtn.style.display = 'block';
-            } else if (role === 'guest') {
-                roleBadge.textContent = '👤 访客';
-                roleBadge.style.background = '#555';
-                passwordStatus.innerHTML = '✅ 访客';
-                passwordStatus.className = 'token-status valid';
-                
-                // 访客隐藏写文章模块
-                publishSection.style.display = 'none';
-                writeLink.style.display = 'none';
-                saveBtn.style.display = 'none';
-            } else {
-                roleBadge.textContent = '🔒 未验证';
-                roleBadge.style.background = '#888';
-                passwordStatus.innerHTML = '⚪ 未输入密码';
-                passwordStatus.className = 'token-status';
-                
-                // 未验证隐藏写文章模块
-                publishSection.style.display = 'none';
-                writeLink.style.display = 'none';
-                saveBtn.style.display = 'none';
-            }
-        }
-
-        function updateRoleUI(role) {
-            updateRoleUIOnly(role);
-            if (dataLoaded) { renderView(); }
-        }
-
-        function initPassword() {
-            const storedPwd = getStoredPassword();
-            if (storedPwd) {
-                const role = verifyPassword(storedPwd);
-                if (role) {
-                    updateRoleUIOnly(role);
-                    passwordInput.value = storedPwd;
-                    return;
-                } else {
-                    localStorage.removeItem(PASSWORD_STORAGE_KEY);
-                }
-            }
-            updateRoleUIOnly(null);
-            passwordInput.value = '';
         }
 
         function escapeHtml(str) {
@@ -498,30 +271,22 @@
 
         function genId() { return Date.now() + Math.floor(Math.random() * 1000000); }
 
-        function base64Encode(str) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(str);
-            let binary = '';
-            data.forEach(byte => binary += String.fromCharCode(byte));
-            return btoa(binary);
-        }
-
         function base64Decode(base64) {
             const binary = atob(base64);
             const bytes = new Uint8Array(binary.length);
             for (let i = 0; i < binary.length; i++) {
                 bytes[i] = binary.charCodeAt(i);
             }
-            const decoder = new TextDecoder('utf-8');
-            return decoder.decode(bytes);
+            return new TextDecoder('utf-8').decode(bytes);
         }
 
-        function buildSaveErrorHint() {
-            const type = detectTokenType(getStoredToken());
-            if (type === 'fine-grained') {
-                return '精细粒度令牌需在仓库权限中将 Contents 设为 Read and write，并确保 Metadata 为 Read-only。';
-            }
-            return '请检查令牌是否具有 repo（或 contents）写权限，以及令牌是否过期。';
+        // ===== 从 Cloudflare Worker / KV 获取访客只读 Token =====
+        async function getGuestToken() {
+            const res = await fetch('/api/guest-token', { cache: 'no-store' });
+            if (!res.ok) throw new Error('获取访客 Token 失败 (HTTP ' + res.status + ')');
+            const data = await res.json();
+            if (!data.token) throw new Error('KV 中未配置 guest_token');
+            return data.token;
         }
 
         async function fetchPostsFromAPI(token) {
@@ -530,7 +295,8 @@
                 headers: {
                     'Authorization': `bearer ${token}`,
                     'Accept': 'application/vnd.github.v3+json'
-                }
+                },
+                cache: 'no-store'
             });
             if (res.status === 404) return [];
             if (!res.ok) {
@@ -544,113 +310,14 @@
             return parsed;
         }
 
-        async function savePostsToGitHub(dataToSave, rollbackData) {
-            if (isSaving) {
-                alert('⏳ 正在保存中，请稍后再试');
-                return false;
-            }
-            const token = getStoredToken();
-            if (!isValidToken(token)) {
-                alert('请先设置有效的 GitHub Token（经典令牌或精细粒度令牌均可）');
-                return false;
-            }
-            try { JSON.stringify(dataToSave); } catch (e) { alert('数据格式错误，无法保存'); return false; }
-
-            isSaving = true;
-            const content = JSON.stringify(dataToSave, null, 2);
-            const encodedContent = base64Encode(content);
-
-            try {
-                console.log('🔄 正在保存数据到 GitHub...');
-                const getUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
-                const getRes = await fetch(getUrl, {
-                    headers: {
-                        'Authorization': `bearer ${token}`,
-                        'Accept': 'application/vnd.github.v3+json'
-                    }
-                });
-                let sha = null;
-                if (getRes.ok) {
-                    const fileData = await getRes.json();
-                    sha = fileData.sha;
-                } else if (getRes.status !== 404) {
-                    const errorText = await getRes.text();
-                    throw new Error(`获取文件信息失败 (HTTP ${getRes.status}): ${errorText}`);
-                }
-                const putUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
-                const putBody = {
-                    message: '更新 posts.json (通过博客保存)',
-                    content: encodedContent,
-                    branch: 'main'
-                };
-                if (sha) putBody.sha = sha;
-                const putRes = await fetch(putUrl, {
-                    method: 'PUT',
-                    headers: {
-                        'Authorization': `bearer ${token}`,
-                        'Accept': 'application/vnd.github.v3+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(putBody)
-                });
-                if (!putRes.ok) {
-                    const errorData = await putRes.json();
-                    throw new Error(errorData.message || '更新文件失败');
-                }
-                console.log('✅ 保存成功');
-                const freshData = await fetchPostsFromAPI(token);
-                posts = freshData;
-                dataLoaded = true;
-                renderView();
-                alert('✅ 操作已成功保存到 GitHub！');
-                return true;
-            } catch (err) {
-                console.error('❌ 保存失败:', err);
-                if (rollbackData !== undefined) {
-                    posts = rollbackData;
-                    renderView();
-                    alert('❌ 保存失败，已回滚到操作前状态：' + err.message + '\n\n💡 ' + buildSaveErrorHint());
-                } else {
-                    alert('❌ 保存失败：' + err.message + '\n\n💡 ' + buildSaveErrorHint());
-                }
-                return false;
-            } finally {
-                isSaving = false;
-            }
-        }
-
         async function loadData() {
-            const token = getStoredToken();
-            if (!isValidToken(token)) {
-                postListEl.innerHTML = `
-                    <div style="text-align:center; padding:40px 20px; background:#2a1a1a; border:2px solid #ff9800; border-radius:12px; color:#ff9800; grid-column:1/-1;">
-                        <i class="fas fa-key" style="font-size:2.5rem; display:block; margin-bottom:12px;"></i>
-                        <strong>请先在上方输入有效的 GitHub Token</strong>
-                        <p style="font-size:0.9rem; color:#aaa; margin-top:8px; line-height:1.7;">
-                            支持两种令牌：<br>
-                            • 经典令牌：以 <code style="background:#333;padding:1px 6px;border-radius:6px;">ghp_</code> 开头<br>
-                            • 精细粒度令牌：以 <code style="background:#333;padding:1px 6px;border-radius:6px;">github_pat_</code> 开头，需在仓库权限中将 <strong>Contents</strong> 设为 <strong>Read and write</strong>
-                        </p>
-                    </div>
-                `;
-                posts = [];
-                dataLoaded = true;
-                return;
-            }
-
             postListEl.innerHTML = `<div class="loading-tip"><i class="fas fa-spinner fa-spin"></i> 加载文章中...</div>`;
-
             try {
+                const token = await getGuestToken();
                 const data = await fetchPostsFromAPI(token);
-                if (Array.isArray(data)) {
-                    posts = data;
-                    dataLoaded = true;
-                    console.log('✅ 数据加载成功，共', posts.length, '篇文章');
-                    handleViewAfterLoad();
-                    return;
-                } else {
-                    throw new Error('数据格式无效');
-                }
+                posts = Array.isArray(data) ? data : [];
+                dataLoaded = true;
+                handleViewAfterLoad();
             } catch (err) {
                 console.error('加载失败:', err);
                 postListEl.innerHTML = `
@@ -659,7 +326,7 @@
                         <strong>加载数据失败</strong>
                         <p style="font-size:0.9rem; margin-top:8px;">${escapeHtml(err.message)}</p>
                         <p style="font-size:0.85rem; margin-top:4px; color:#666;">
-                            请检查网络连接或 Token 是否有效（精细粒度令牌需为仓库授予 Contents 读权限），然后点击“刷新”重试
+                            请检查 Worker 路由、KV 绑定和 guest_token 配置，然后点击“刷新”重试
                         </p>
                     </div>
                 `;
@@ -672,18 +339,6 @@
             const params = new URLSearchParams(window.location.search);
             const postId = params.get('post');
             if (postId) {
-                console.log('🔍 数据加载完成后检测到 post 参数:', postId);
-                showSinglePost(postId);
-            } else {
-                showList();
-            }
-        }
-
-        function renderView() {
-            if (!dataLoaded) return;
-            const params = new URLSearchParams(window.location.search);
-            const postId = params.get('post');
-            if (postId) {
                 showSinglePost(postId);
             } else {
                 showList();
@@ -691,20 +346,11 @@
         }
 
         function showList() {
-            console.log('📋 显示文章列表');
             container.classList.remove('single-post-active');
             postListContainer.style.display = 'block';
             singlePostContainer.classList.remove('active');
             singlePostContainer.style.display = 'none';
-            
-            // 权限控制写文章模块显示
-            if (userRole === 'admin') {
-                publishSection.style.display = 'block';
-            } else {
-                publishSection.style.display = 'none';
-            }
 
-            // 如果存在搜索词，保留搜索状态重新渲染
             const keyword = searchInput.value.trim();
             if (keyword) {
                 filterPosts(keyword);
@@ -713,8 +359,7 @@
             }
 
             if (window.location.search) {
-                const url = window.location.pathname;
-                window.history.replaceState({}, '', url);
+                window.history.replaceState({}, '', window.location.pathname);
             }
         }
 
@@ -730,7 +375,6 @@
             postListContainer.style.display = 'none';
             singlePostContainer.style.display = 'block';
             singlePostContainer.classList.add('active');
-            publishSection.style.display = 'none'; // 详情页始终隐藏写文章模块
             renderSinglePost(post);
             if (window.location.search !== `?post=${idStr}`) {
                 window.history.pushState({}, '', `?post=${idStr}`);
@@ -738,7 +382,6 @@
             currentPostId = post.id;
         }
 
-        // 搜索过滤逻辑
         function filterPosts(keyword) {
             const lowerKeyword = keyword.toLowerCase();
             const filtered = posts.filter(post => {
@@ -763,19 +406,15 @@
             }
 
             const sorted = [...postsData].sort((a, b) => new Date(b.date) - new Date(a.date));
-
             let html = '';
             sorted.forEach(post => {
                 if (!post.id) post.id = genId();
                 const author = post.author ? escapeHtml(post.author) : '匿名';
-                const comments = post.comments || []; 
+                const comments = post.comments || [];
                 const excerpt = post.content.substring(0, 120) + (post.content.length > 120 ? '...' : '');
                 const parsedExcerpt = parseContent(escapeHtml(excerpt));
                 const imgId = post.id % 1000;
                 const imgUrl = `https://picsum.photos/seed/${imgId}/400/200`;
-                const deleteBtnHtml = (userRole === 'admin') ?
-                    `<button class="delete-post-btn" data-id="${String(post.id)}"><i class="fas fa-trash-alt"></i> 删除</button>` :
-                    '';
 
                 html += `
                     <div class="post-item" data-postid="${String(post.id)}">
@@ -793,9 +432,6 @@
                                 <span class="tag">${escapeHtml(post.tag)}</span>
                             </div>
                             <div class="post-excerpt">${parsedExcerpt}</div>
-                            <div class="post-actions">
-                                ${deleteBtnHtml}
-                            </div>
                         </div>
                     </div>
                 `;
@@ -805,7 +441,7 @@
 
         function renderSinglePost(post) {
             const author = post.author ? escapeHtml(post.author) : '匿名';
-            const comments = post.comments || []; 
+            const comments = post.comments || [];
             const parsedContent = parseContent(escapeHtml(post.content));
 
             let legacyCommentsHtml = "";
@@ -814,7 +450,7 @@
                     <div class="comment-section" style="margin-top:20px;">
                         <h3 style="margin-bottom: 12px; font-size: 1.1rem;"><i class="fas fa-comments"></i> 历史评论 (只读)</h3>
                         <div class="comment-list">
-                            ${comments.map((c, idx) => `
+                            ${comments.map(c => `
                                 <div class="comment-item">
                                     <span class="comment-author">${escapeHtml(c.author)}</span>
                                     <span class="comment-text">${escapeHtml(c.text)}</span>
@@ -825,10 +461,6 @@
                     </div>
                 `;
             }
-
-            const deletePostBtn = (userRole === 'admin') ?
-                `<button class="delete-post-btn" data-id="${String(post.id)}"><i class="fas fa-trash-alt"></i> 删除文章</button>` :
-                '';
 
             singlePostContent.innerHTML = `
                 <div class="post-header" style="padding:0 0 16px 0;">
@@ -841,12 +473,7 @@
                     <span><i class="far fa-comment"></i> ${comments.length} 条旧评论</span>
                 </div>
                 <div class="post-body" style="font-size:1.1rem; line-height:1.8; padding:0 0 16px 0; word-wrap:break-word;">${parsedContent}</div>
-                <div class="post-actions" style="border-top:1px solid var(--border); padding-top:16px; margin-top:8px;">
-                    ${deletePostBtn}
-                </div>
-                
                 ${legacyCommentsHtml}
-
                 <div class="comment-section" style="margin-top:30px; border-top: 1px dashed var(--border); padding-top: 20px;">
                     <h3 style="margin-bottom: 16px; font-size: 1.1rem;"><i class="fab fa-github"></i> 留言板</h3>
                     <div id="giscus-container" style="min-height: 150px;"></div>
@@ -857,9 +484,9 @@
         }
 
         function initGiscus(postId) {
-            const container = document.getElementById('giscus-container');
-            if (!container) return;
-            container.innerHTML = '';
+            const giscusContainer = document.getElementById('giscus-container');
+            if (!giscusContainer) return;
+            giscusContainer.innerHTML = '';
 
             const script = document.createElement('script');
             script.src = 'https://giscus.app/client.js';
@@ -868,21 +495,20 @@
             script.setAttribute('data-category', 'Announcements');
             script.setAttribute('data-category-id', 'DIC_kwDOWRxF0s4DNXHQ');
             script.setAttribute('data-mapping', 'specific');
-            script.setAttribute('data-term', 'post-' + postId); 
+            script.setAttribute('data-term', 'post-' + postId);
             script.setAttribute('data-strict', '0');
             script.setAttribute('data-reactions-enabled', '1');
             script.setAttribute('data-emit-metadata', '0');
             script.setAttribute('data-input-position', 'bottom');
-            script.setAttribute('data-theme', 'dark'); 
+            script.setAttribute('data-theme', 'dark');
             script.setAttribute('data-lang', 'zh-CN');
             script.setAttribute('crossorigin', 'anonymous');
             script.async = true;
 
-            container.appendChild(script);
+            giscusContainer.appendChild(script);
         }
 
-        // ---------- 事件监听 ----------
-        // 搜索框输入实时过滤
+        // ===== 事件监听 =====
         searchInput.addEventListener('input', function(e) {
             const keyword = e.target.value.trim();
             if (keyword) {
@@ -895,66 +521,23 @@
         document.addEventListener('click', function(e) {
             const item = e.target.closest('.post-item');
             if (item) {
-                if (e.target.closest('.delete-post-btn')) return;
-                const id = item.getAttribute('data-postid') || item.dataset.postid;
+                const id = item.getAttribute('data-postid');
                 if (id) {
                     window.location.href = '?post=' + id;
                 }
             }
         });
 
-        document.addEventListener('click', function(e) {
-            const delBtn = e.target.closest('.delete-post-btn');
-            if (delBtn) {
-                if (userRole !== 'admin') { alert('⚠️ 权限不足'); return; }
-                const id = delBtn.dataset.id;
-                if (!id) return;
-                if (!confirm('确定要删除这篇文章吗？')) return;
-                const oldPosts = JSON.parse(JSON.stringify(posts));
-                const newPosts = posts.filter(p => String(p.id) !== id);
-                savePostsToGitHub(newPosts, oldPosts).then(() => renderView());
-            }
-        });
-
-        // ---------- 发布文章 ----------
-        publishForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            if (userRole !== 'admin') { alert('⚠️ 只有管理员可以发布文章'); return; }
-
-            const title = document.getElementById('postTitle').value.trim();
-            const content = document.getElementById('postContent').value.trim();
-            const tag = document.getElementById('postTag').value;
-            const author = document.getElementById('postAuthor').value.trim() || '匿名';
-            
-            if (!title || !content) {
-                alert('标题和内容都不能为空');
-                return;
-            }
-            
-            const oldPosts = JSON.parse(JSON.stringify(posts));
-            const newPost = {
-                id: genId(),
-                title: title,
-                content: content,
-                tag: tag,
-                author: author,
-                date: new Date().toISOString().slice(0, 10),
-                comments: []
-            };
-            
-            posts.push(newPost);
-            savePostsToGitHub(posts, oldPosts).then(() => {
-                renderView();
-                document.getElementById('postTitle').value = '';
-                document.getElementById('postContent').value = '';
-                document.getElementById('postAuthor').value = '';
-            });
-        });
-
-        // ---------- 导航 ----------
         homeLink.addEventListener('click', function(e) {
             e.preventDefault();
-            searchInput.value = ''; // 返回首页清空搜索
+            searchInput.value = '';
+            showList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        navHome.addEventListener('click', function(e) {
+            e.preventDefault();
+            searchInput.value = '';
             showList();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -965,61 +548,16 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        writeLink.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (userRole === 'admin') {
-                publishSection.scrollIntoView({ behavior: 'smooth' });
-            }
-        });
-
-        saveBtn.addEventListener('click', function() {
-            if (userRole !== 'admin') return;
-            if (posts.length === 0) { alert('暂无数据可保存'); return; }
-            savePostsToGitHub(posts);
-        });
-
         refreshBtn.addEventListener('click', function() {
             loadData();
         });
 
-        saveTokenBtn.addEventListener('click', function() {
-            const token = tokenInput.value.trim();
-            if (!token) { alert('请输入 Token'); return; }
-            const type = detectTokenType(token);
-            if (!type) {
-                alert('❌ 令牌格式无法识别。\n\n请输入以 ghp_ 开头的经典令牌，或以 github_pat_ 开头的精细粒度令牌。');
-                return;
-            }
-            saveTokenToStorage(token);
-            updateTokenStatus();
-            alert('✅ Token 已保存！识别为：' + tokenTypeLabel(type) + '。');
-            loadData();
-        });
-
-        savePasswordBtn.addEventListener('click', function() {
-            const pwd = passwordInput.value.trim();
-            if (!pwd) { alert('请输入密码'); return; }
-            const role = verifyPassword(pwd);
-            if (!role) {
-                passwordStatus.innerHTML = '❌ 密码错误';
-                passwordStatus.className = 'token-status invalid';
-                return;
-            }
-            savePasswordToStorage(pwd);
-            updateRoleUI(role);
-            alert('✅ 身份验证成功！当前角色：' + (role === 'admin' ? '管理员' : '访客'));
-        });
-
         window.addEventListener('popstate', function() {
-            renderView();
+            handleViewAfterLoad();
         });
 
-        // ---------- 初始化 ----------
-        console.log('🚀 博客初始化开始...');
-        updateTokenStatus();
-        initPassword();
+        // ===== 初始化 =====
         loadData();
     </script>
-    <!--管理token：https://webnote.cc/p/ea63a0d7413cf4b8-->
 </body>
 </html>
